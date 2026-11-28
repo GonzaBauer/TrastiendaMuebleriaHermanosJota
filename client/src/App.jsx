@@ -1,3 +1,4 @@
+/*
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import LoginView from './pages/LoginView.jsx'
@@ -60,10 +61,6 @@ function App() {
     window.scrollTo(0, 0);
   }, [pathname]);
 
-/*  function selectProduct(product) {
-    navigate(`/productos/${product.id}`);
-  }
-*/
 function selectProduct(product) {
   const productId = product._id || product.id;
   navigate(`/productos/${productId}`);
@@ -109,7 +106,7 @@ function selectProduct(product) {
     setCart((prev) => prev.filter((item) => item.id !== id));
   }
 */
-
+/*
 function addToCart(product) {
     const productId = product._id || product.id;
     setCart((previousCart) => {
@@ -197,6 +194,162 @@ function addToCart(product) {
                 onRemove={removeFromCart}
                 onClear={clearCart}
               />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="/contacto" element={<ContactForm />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <AdminHomeView />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/crear-producto"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <CrearProductoView onProductSaved={refreshProducts} />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/editar-producto/:id"
+          element={
+            <ProtectedRoute allowedRoles={["admin"]}>
+              <EditarProductoView onProductSaved={refreshProducts} />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<NotFoundView />} />
+      </Routes>
+      {!isAuthPage && <Footer />}
+    </div>
+  );
+}
+
+export default App;
+*/
+
+import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import LoginView from './pages/LoginView.jsx'
+import RegisterView from './pages/RegisterView.jsx'
+import AdminHomeView from './pages/AdminHomeView.jsx'
+import NotFoundView from './pages/NotFoundView.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
+import HomeView from './pages/HomeView.jsx'
+import CatalogoView from './pages/CatalogoView.jsx'
+import ProductDetail from './components/catalogo/ProductDetail.jsx'
+import CarritoView from './components/carrito/CarritoView.jsx'
+import { ContactForm } from './components/ContactForm.jsx'
+import Navbar from './Navbar.jsx'
+import Footer from './Footer.jsx'
+import CrearProductoView from './pages/CrearProductoView.jsx'
+import EditarProductoView from './pages/EditarProductoView.jsx'
+import { getProductos } from './service/productoService.js'
+import { useCart } from './context/useCart.js'
+
+function App() {
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { removeFromCart } = useCart();
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [productsVersion, setProductsVersion] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProducts() {
+      try {
+        const products = await getProductos(controller.signal);
+        if (!Array.isArray(products)) {
+          throw new Error("La respuesta de productos no es válida.");
+        }
+
+        if (controller.signal.aborted) return;
+        setData(products);
+        setError(null);
+      } catch (fetchError) {
+        if (!controller.signal.aborted) {
+          setError(
+            fetchError.message || "Ocurrió un error al cargar los productos.",
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadProducts();
+
+    return () => controller.abort();
+  }, [productsVersion]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
+
+  function selectProduct(product) {
+    const productId = product._id || product.id;
+    navigate(`/productos/${productId}`);
+  }
+
+  function refreshProducts() {
+    setProductsVersion((version) => version + 1);
+  }
+
+  function handleProductDeleted(id) {
+    removeFromCart(id);
+    refreshProducts();
+    navigate("/productos");
+  }
+
+  const home = (
+    <HomeView
+      onProductSelect={selectProduct}
+      productsVersion={productsVersion}
+      onProductDeleted={refreshProducts}
+    />
+  );
+  const isAuthPage = pathname === "/login" || pathname === "/registro";
+
+  return (
+    <div className="flex min-h-[100svh] w-full min-w-0 flex-col">
+      {!isAuthPage && <Navbar />}
+      <Routes>
+        <Route path="/" element={home} />
+        <Route path="/inicio" element={<Navigate to="/" replace />} />
+        <Route path="/login" element={<LoginView />} />
+        <Route path="/registro" element={<RegisterView />} />
+        <Route
+          path="/productos"
+          element={
+            <CatalogoView
+              products={data}
+              loading={loading}
+              error={error}
+              onProductSelect={selectProduct}
+              onProductDeleted={refreshProducts}
+            />
+          }
+        />
+        <Route
+          path="/productos/:id"
+          element={
+            <ProductDetail onProductDeleted={handleProductDeleted} />
+          }
+        />
+        <Route
+          path="/carrito"
+          element={
+            <ProtectedRoute allowedRoles={["cliente"]}>
+              <CarritoView />
             </ProtectedRoute>
           }
         />
