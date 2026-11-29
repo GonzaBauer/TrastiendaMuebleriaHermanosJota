@@ -103,8 +103,8 @@ Con el backend en `http://localhost:3000`:
 | `POST /api/auth/login` | Público | Devuelve un JWT y los datos del usuario. |
 | `GET /api/auth/me` | Con sesión | Datos del usuario del token. |
 | `POST /api/contacto` | Público | Guarda un mensaje del formulario de contacto. |
-| `GET /api/contacto` | Público | Lista los mensajes de contacto. |
-| `DELETE /api/contacto/:id` | Público | Elimina un mensaje de contacto. |
+| `GET /api/contacto` | Admin | Lista los mensajes de contacto. |
+| `DELETE /api/contacto/:id` | Admin | Elimina un mensaje de contacto. |
 
 Respuestas de error: 400 para datos inválidos, 401 sin sesión válida, 403 sin permiso, 404 si el recurso no existe y 429 al superar el límite de intentos.
 

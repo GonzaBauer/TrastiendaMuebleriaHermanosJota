@@ -10,7 +10,6 @@ function validationMessage(error) {
 }
 
 function errorHandler(error, _req, res, _next) {
-  // Datos rechazados por Mongoose: el usuario tiene que saber qué corregir.
   if (error.name === "ValidationError") {
     return res.status(400).json({ message: validationMessage(error) });
   }

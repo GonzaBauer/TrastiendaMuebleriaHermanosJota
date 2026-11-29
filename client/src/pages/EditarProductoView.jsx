@@ -42,7 +42,6 @@ function EditarProductoView({ onProductSaved }) {
   async function handleUpdate(producto) {
     await updateProducto(id, producto);
     onProductSaved();
-    // Vuelve a donde estaba el admin (detalle o catálogo) para no dejar el formulario en el historial.
     goBack(navigate, `/productos/${id}`);
   }
 
