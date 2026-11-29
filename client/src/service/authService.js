@@ -41,3 +41,21 @@ export async function register(nombre, email, password) {
 
   return body;
 }
+
+export async function getCurrentUser(token, signal) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  const body = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    throw new Error(
+      typeof body?.message === "string"
+        ? body.message
+        : `No se pudieron cargar tus datos (HTTP ${response.status}).`,
+    );
+  }
+
+  return body.user;
+}

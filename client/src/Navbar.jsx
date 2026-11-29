@@ -32,8 +32,14 @@ function Navbar({ cartCount: propCartCount = 0 }) {
         >
           <img className="h-full w-full object-contain" src="/images/logo.svg" alt="Hermanos Jota" />
         </Link>
+        <Link
+          className="ml-auto mr-4 inline-flex min-h-[44px] items-center px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text no-underline hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena md:px-0"
+          to="/perfil"
+        >
+          Mi perfil
+        </Link>
         <button
-          className="ml-auto inline-flex min-h-[44px] items-center gap-1 px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena md:ml-0 md:px-0"
+          className="inline-flex min-h-[44px] items-center gap-1 px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena md:ml-0 md:px-0"
           type="button"
           onClick={() => {
             logout();
@@ -86,6 +92,20 @@ function Navbar({ cartCount: propCartCount = 0 }) {
             <span className="relative inline-block">Administración</span>
           </Link>
         )}
+        {isCliente &&
+          [
+            { label: "Mis pedidos", href: "/mis-pedidos" },
+            { label: "Mi perfil", href: "/perfil" },
+          ].map(({ label, href }) => (
+            <Link
+              key={href}
+              to={href}
+              onClick={closeMenu}
+              className="group relative flex min-h-[44px] transform items-center p-1 font-brand-sans text-xs font-medium uppercase tracking-wider text-text no-underline transition-all cursor-pointer"
+            >
+              <span className="relative inline-block">{label}</span>
+            </Link>
+          ))}
       </nav>
 
       {isCliente && (

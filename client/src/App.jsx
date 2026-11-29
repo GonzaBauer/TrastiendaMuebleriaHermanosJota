@@ -250,6 +250,8 @@ import CrearProductoView from './pages/CrearProductoView.jsx'
 import EditarProductoView from './pages/EditarProductoView.jsx'
 import { getProductos } from './service/productoService.js'
 import { useCart } from './context/useCart.js'
+import PerfilView from './pages/PerfilView.jsx'
+import MisPedidosView from './pages/MisPedidosView.jsx'
 
 function App() {
   const navigate = useNavigate();
@@ -354,6 +356,22 @@ function App() {
           }
         />
         <Route path="/contacto" element={<ContactForm />} />
+        <Route
+          path="/perfil"
+          element={
+            <ProtectedRoute>
+              <PerfilView />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/mis-pedidos"
+          element={
+            <ProtectedRoute allowedRoles={["cliente"]}>
+              <MisPedidosView />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/admin"
           element={
