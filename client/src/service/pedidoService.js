@@ -1,6 +1,19 @@
 import API_BASE_URL from "../config/api";
 
-export async function crearPedido({ items, total, token }) {
+async function readResponse(response, fallbackMessage) {
+  const data = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(
+      typeof data?.message === "string"
+        ? data.message
+        : `${fallbackMessage} (HTTP ${response.status}).`,
+    );
+  }
+  return data;
+}
+
+// Solo manda qué productos y cuántos: el backend calcula precios y total.
+export async function crearPedido({ items, token }) {
   if (!token) {
     throw new Error("Tenés que iniciar sesión para finalizar la compra.");
   }
@@ -9,69 +22,33 @@ export async function crearPedido({ items, total, token }) {
     throw new Error("El carrito está vacío.");
   }
 
-  const payload = {
-    items: items.map((item) => ({
-      productoId: item._id || item.id,
-      nombre: item.nombre || item.name,
-      precio: Number(item.precio || 0),
-      cantidad: item.cantidad || 1,
-    })),
-    total: Number(total || 0),
-  };
-
+  let response;
   try {
-    const response = await fetch(`${API_BASE_URL}/api/pedidos`, {
+    response = await fetch(`${API_BASE_URL}/api/pedidos`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({
+        items: items.map((item) => ({
+          productoId: item._id || item.id,
+          cantidad: item.cantidad || 1,
+        })),
+      }),
     });
-
-    const data = await response.json().catch(() => null);
-
-    if (response.ok) {
-      return {
-        ok: true,
-        pedido: data?.pedido || data || payload,
-        persistedInApi: true,
-      };
-    }
-
-    if (response.status === 404) {
-      return {
-        ok: true,
-        pedido: {
-          id: `ORD-${Date.now()}`,
-          ...payload,
-          createdAt: new Date().toISOString(),
-        },
-        persistedInApi: false,
-      };
-    }
-
-    throw new Error(
-      typeof data?.message === "string"
-        ? data.message
-        : `No se pudo registrar el pedido (HTTP ${response.status}).`,
-    );
-  } catch (error) {
-    const isNetworkError =
-      error instanceof TypeError || /fetch|network/i.test(error?.message || "");
-
-    if (isNetworkError) {
-      return {
-        ok: true,
-        pedido: {
-          id: `ORD-${Date.now()}`,
-          ...payload,
-          createdAt: new Date().toISOString(),
-        },
-        persistedInApi: false,
-      };
-    }
-
-    throw error;
+  } catch {
+    throw new Error("No se pudo conectar con el servidor. Tu carrito no se modificó.");
   }
+
+  const data = await readResponse(response, "No se pudo registrar el pedido");
+  return data.pedido;
+}
+
+export async function getMisPedidos(token, signal) {
+  const response = await fetch(`${API_BASE_URL}/api/pedidos/mis-pedidos`, {
+    headers: { Authorization: `Bearer ${token}` },
+    signal,
+  });
+  return readResponse(response, "No se pudieron cargar tus pedidos");
 }

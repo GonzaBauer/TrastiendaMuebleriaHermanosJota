@@ -147,13 +147,9 @@ function CarritoView() {
 
     setFinalizando(true);
     try {
-      const resultado = await crearPedido({
-        items: cart,
-        total,
-        token,
-      });
+      const pedido = await crearPedido({ items: cart, token });
       clearCart();
-      setPedidoConfirmado(resultado.pedido);
+      setPedidoConfirmado(pedido);
     } catch (err) {
       setErrorCompra(
         err?.message || "Ocurrió un error al finalizar la compra.",
@@ -186,6 +182,9 @@ function CarritoView() {
                 {formatPrice(pedidoConfirmado.total)}
               </span>
             </p>
+            <Link className="mt-3 inline-block text-siena underline" to="/mis-pedidos">
+              Ver mis pedidos
+            </Link>
           </div>
         )}
 

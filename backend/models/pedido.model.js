@@ -31,7 +31,7 @@ const pedidoSchema = new mongoose.Schema(
       default: "confirmado",
     },
   },
-  { timestamps: true }
+  { timestamps: true, toJSON: { virtuals: true } }
 );
 
 module.exports = mongoose.model("Pedido", pedidoSchema);
