@@ -8,6 +8,7 @@ const apiController = require("./controllers/apiController");
 const productoRoutes = require("./routes/productoRoutes");
 const contactoRoutes = require("./routes/contactoRoutes");
 const authRoutes = require("./routes/authRoutes");
+const pedidoRoutes = require("./routes/pedidoRoutes");
 const conectarDB = require('./config/db'); 
 require('dotenv').config();
 
@@ -25,6 +26,7 @@ app.use("/imagenes", express.static(path.join(__dirname, "imagenes")));
 app.use("/api/productos", productoRoutes);
 app.use("/api/contacto", contactoRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/pedidos", pedidoRoutes);
 
 app.get("/", apiController.getApiInfo);
 

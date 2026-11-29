@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from 'react'
 import { LogIn, Menu, ShoppingBag, X } from 'lucide-react'
 import { useAuth } from "./context/useAuth.js";
+import { useCart } from "./context/useCart.js";
 
 const navigationLinks = [
   { label: 'Inicio', href: '/' },
@@ -9,10 +10,12 @@ const navigationLinks = [
   { label: 'Contacto', href: '/contacto' },
 ]
 
-function Navbar({ cartCount = 0 }) {
+function Navbar({ cartCount: propCartCount = 0 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
   const { isAdmin, isCliente, isAuthenticated, loading, logout } = useAuth();
+  const { cartCount: contextCartCount } = useCart();
+  const cartCount = contextCartCount ?? propCartCount;
 
   function closeMenu() {
     setMenuOpen(false);
