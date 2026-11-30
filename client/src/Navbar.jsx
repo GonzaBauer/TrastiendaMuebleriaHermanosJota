@@ -19,6 +19,7 @@ function AccountMenu({ className = "" }) {
   const buttonRef = useRef(null);
   const navigate = useNavigate();
   const { isCliente, logout } = useAuth();
+  const { clearCart } = useCart();
 
   useEffect(() => {
     if (!open) return undefined;
@@ -81,7 +82,11 @@ function AccountMenu({ className = "" }) {
               navigate("/");
               // React Router navega dentro de una transición: si el logout no va en la misma,
               // la ruta protegida actual redirige al login antes de llegar al inicio.
-              startTransition(logout);
+              // El carrito se vacía para que no lo vea quien inicie sesión después en esta pestaña.
+              startTransition(() => {
+                logout();
+                clearCart();
+              });
             }}
           >
             <LogOut aria-hidden="true" className="h-4 w-4" /> Cerrar sesión
