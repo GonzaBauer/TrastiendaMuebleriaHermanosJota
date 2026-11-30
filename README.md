@@ -36,6 +36,7 @@ El frontend obtiene los datos desde una API propia, que los guarda en MongoDB At
 - Carrito global con Context API: modificación de cantidades, eliminación de productos, vaciado y cálculo del total. Se mantiene al recargar la página dentro de la misma pestaña y se vacía al cerrar sesión.
 - "Finalizar compra" solo funciona con sesión iniciada; si no, redirige al login.
 - El pedido se envía a la API con el JWT, que lo asocia al usuario. El backend toma precios y nombres de la base de datos y calcula el total, sin confiar en los valores del navegador.
+- Control de stock: el carrito no permite agregar más unidades que las disponibles, y el backend rechaza el pedido si no alcanza el stock y lo descuenta al confirmar la compra. Los productos sin stock cargado se venden sin límite.
 - El carrito se vacía automáticamente después de un pedido exitoso. Si la compra falla, se muestra el motivo y el carrito no se modifica.
 - `/mis-pedidos`: historial de pedidos del cliente, con fecha, estado, productos y total.
 - `/perfil`: nombre, correo y tipo de cuenta. También está disponible para administradores.
@@ -81,7 +82,7 @@ El cliente React consulta la API de Express, que lee y escribe en MongoDB Atlas 
 
 Al iniciar sesión, la API devuelve un JWT con el identificador y el rol del usuario. El cliente lo guarda en `sessionStorage`, lo expone mediante Context API y lo envía en cada petición protegida. En el backend, el middleware `requireAuth` verifica el token y `requireRole` comprueba el rol.
 
-El carrito vive en `CartContext`, que lo comparte entre todas las páginas y lo guarda en `sessionStorage`. Al finalizar la compra, el cliente envía solo los productos y las cantidades a `POST /api/pedidos`; el backend busca cada producto, calcula el total y guarda el pedido con el usuario del token. Las rutas `/carrito`, `/mis-pedidos`, `/perfil` y las de administración están envueltas en `<ProtectedRoute>`, que redirige al login si no hay sesión.
+El carrito vive en `CartContext`, que lo comparte entre todas las páginas y lo guarda en `sessionStorage`. Al finalizar la compra, el cliente envía solo los productos y las cantidades a `POST /api/pedidos`; el backend busca cada producto, verifica y descuenta el stock, calcula el total y guarda el pedido con el usuario del token. El descuento usa una condición atómica por producto, para que dos compras simultáneas no vendan la misma unidad. Las rutas `/carrito`, `/mis-pedidos`, `/perfil` y las de administración están envueltas en `<ProtectedRoute>`, que redirige al login si no hay sesión.
 
 ```mermaid
 flowchart LR
@@ -109,13 +110,13 @@ Con el backend en `http://localhost:3000`:
 | `POST /api/auth/register` | Público | Crea una cuenta de cliente. |
 | `POST /api/auth/login` | Público | Devuelve un JWT y los datos del usuario. |
 | `GET /api/auth/me` | Con sesión | Datos del usuario del token. |
-| `POST /api/pedidos` | Con sesión | Crea un pedido a nombre del usuario. Recibe `items` con `productoId` y `cantidad`; el precio y el total los calcula el backend. |
+| `POST /api/pedidos` | Con sesión | Crea un pedido a nombre del usuario. Recibe `items` con `productoId` y `cantidad`; el precio y el total los calcula el backend. Descuenta stock; responde 409 si no alcanza. |
 | `GET /api/pedidos/mis-pedidos` | Con sesión | Pedidos del usuario del token, del más reciente al más antiguo. |
 | `POST /api/contacto` | Público | Guarda un mensaje del formulario de contacto. |
 | `GET /api/contacto` | Admin | Lista los mensajes de contacto. |
 | `DELETE /api/contacto/:id` | Admin | Elimina un mensaje de contacto. |
 
-Respuestas de error: 400 para datos inválidos, 401 sin sesión válida, 403 sin permiso, 404 si el recurso no existe y 429 al superar el límite de intentos.
+Respuestas de error: 400 para datos inválidos, 401 sin sesión válida, 403 sin permiso, 404 si el recurso no existe, 409 si no hay stock suficiente y 429 al superar el límite de intentos.
 
 ## Estructura del proyecto
 
