@@ -7,6 +7,16 @@ Catálogo web para una mueblería, construido con React y una API REST en Expres
 - Frontend (Vercel): https://trastienda-muebleria-hermanos-jota.vercel.app
 - Backend (Render): https://trastiendamuebleriahermanosjota.onrender.com
 
+### Usuario administrador de prueba
+
+Para probar el panel de administración en el sitio desplegado:
+
+| Correo | Contraseña |
+| --- | --- |
+| `admin@hermanosjota.com` | `Admin2026%` |
+
+Para probar como cliente, crear una cuenta desde `/registro`.
+
 ## Descripción
 
 Hermanos Jota es una aplicación web de presentación y exploración de muebles. Está pensada para personas que quieren conocer el catálogo, buscar productos por nombre y revisar sus características antes de contactar a la tienda.
