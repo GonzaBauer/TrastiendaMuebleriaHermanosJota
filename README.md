@@ -33,7 +33,7 @@ El frontend obtiene los datos desde una API propia, que los guarda en MongoDB At
 
 ### Clientes
 
-- Carrito global con Context API: modificación de cantidades, eliminación de productos, vaciado y cálculo del total. Se mantiene al recargar la página dentro de la misma pestaña.
+- Carrito global con Context API: modificación de cantidades, eliminación de productos, vaciado y cálculo del total. Se mantiene al recargar la página dentro de la misma pestaña y se vacía al cerrar sesión.
 - "Finalizar compra" solo funciona con sesión iniciada; si no, redirige al login.
 - El pedido se envía a la API con el JWT, que lo asocia al usuario. El backend toma precios y nombres de la base de datos y calcula el total, sin confiar en los valores del navegador.
 - El carrito se vacía automáticamente después de un pedido exitoso. Si la compra falla, se muestra el motivo y el carrito no se modifica.
@@ -44,7 +44,7 @@ El frontend obtiene los datos desde una API propia, que los guarda en MongoDB At
 
 - Panel de administración en `/admin`.
 - Alta, edición y eliminación de productos desde el panel, el catálogo o el detalle.
-- Las rutas de administración están protegidas en el cliente, y los endpoints de escritura de productos exigen un token de administrador en el backend.
+- Las rutas de administración están protegidas en el cliente, y en el backend exigen un token de administrador los endpoints de escritura de productos y los de lectura y borrado de mensajes de contacto.
 - Si la base rechaza un dato (por ejemplo, un precio negativo o un stock con decimales), la API responde 400 con el motivo, y el formulario lo muestra.
 
 No hay pasarela de pago ni gestión del estado de los pedidos: todos quedan como `confirmado`.
@@ -112,8 +112,8 @@ Con el backend en `http://localhost:3000`:
 | `POST /api/pedidos` | Con sesión | Crea un pedido a nombre del usuario. Recibe `items` con `productoId` y `cantidad`; el precio y el total los calcula el backend. |
 | `GET /api/pedidos/mis-pedidos` | Con sesión | Pedidos del usuario del token, del más reciente al más antiguo. |
 | `POST /api/contacto` | Público | Guarda un mensaje del formulario de contacto. |
-| `GET /api/contacto` | Público | Lista los mensajes de contacto. |
-| `DELETE /api/contacto/:id` | Público | Elimina un mensaje de contacto. |
+| `GET /api/contacto` | Admin | Lista los mensajes de contacto. |
+| `DELETE /api/contacto/:id` | Admin | Elimina un mensaje de contacto. |
 
 Respuestas de error: 400 para datos inválidos, 401 sin sesión válida, 403 sin permiso, 404 si el recurso no existe y 429 al superar el límite de intentos.
 
