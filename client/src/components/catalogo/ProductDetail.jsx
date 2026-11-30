@@ -8,13 +8,14 @@ import { getProductoById } from "../../service/productoService.js";
 import formatPrice from "../../utils/formatPrice.js";
 import getProductImage from "../../utils/getProductImage.js";
 import goBack from "../../utils/goBack.js";
+import getMaxCantidad from "../../utils/getMaxCantidad.js";
 
 function ProductDetail({ onAddToCart, onProductDeleted }) {
   const { id } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
   const { isAdmin, isCliente } = useAuth();
-  const { addToCart } = useCart();
+  const { addToCart, cart } = useCart();
   const [product, setProduct] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -75,6 +76,11 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
 
   const productToDisplay = product;
   const name = productToDisplay.name || productToDisplay.nombre;
+  const enCarrito =
+    cart.find((item) => (item._id || item.id) === productId)?.cantidad || 0;
+  const sinStock = getMaxCantidad(productToDisplay) === 0;
+  const topeAlcanzado = !sinStock && enCarrito >= getMaxCantidad(productToDisplay);
+  const puedeAgregar = !isCliente || (!sinStock && !topeAlcanzado);
   const image = getProductImage(productToDisplay);
   const specifications = [
     {
@@ -188,11 +194,18 @@ function ProductDetail({ onAddToCart, onProductDeleted }) {
                           },
                         })
                   }
-                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-siena px-6 py-3 font-brand-sans text-sm font-medium uppercase tracking-[0.08em] text-alabastro transition-colors hover:bg-siena/90 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-vara"
+                  disabled={!puedeAgregar}
+                  className="inline-flex min-h-12 items-center justify-center gap-3 rounded-sm bg-siena px-6 py-3 font-brand-sans text-sm font-medium uppercase tracking-[0.08em] text-alabastro transition-colors hover:bg-siena/90 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-vara"
                   type="button"
                 >
                   <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-                  {isCliente ? "Añadir al carrito" : "Ingresá para agregar"}
+                  {!isCliente
+                    ? "Ingresá para agregar"
+                    : sinStock
+                      ? "Sin stock"
+                      : topeAlcanzado
+                        ? "Máximo en el carrito"
+                        : "Añadir al carrito"}
                 </button>
               )}
             </div>

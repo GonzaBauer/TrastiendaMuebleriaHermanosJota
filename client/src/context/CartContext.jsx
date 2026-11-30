@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import CartContext from "./cartContext.js";
+import getMaxCantidad from "../utils/getMaxCantidad.js";
 
 const STORAGE_KEY = "hermanos_jota_cart";
 
@@ -31,7 +32,7 @@ export function CartProvider({ children }) {
 
   const addToCart = useCallback((product) => {
     const productId = getItemId(product);
-    if (!productId) return;
+    if (!productId || getMaxCantidad(product) === 0) return;
 
     setCart((previousCart) => {
       const existingProduct = previousCart.find(
@@ -41,7 +42,11 @@ export function CartProvider({ children }) {
       if (existingProduct) {
         return previousCart.map((item) =>
           getItemId(item) === productId
-            ? { ...item, cantidad: (item.cantidad || 1) + 1 }
+            ? {
+                ...item,
+                stock: product.stock,
+                cantidad: Math.min((item.cantidad || 1) + 1, getMaxCantidad(product)),
+              }
             : item,
         );
       }
@@ -55,7 +60,10 @@ export function CartProvider({ children }) {
       previousCart
         .map((item) =>
           getItemId(item) === id
-            ? { ...item, cantidad: (item.cantidad || 1) + delta }
+            ? {
+                ...item,
+                cantidad: Math.min((item.cantidad || 1) + delta, getMaxCantidad(item)),
+              }
             : item,
         )
         .filter((item) => item.cantidad > 0),

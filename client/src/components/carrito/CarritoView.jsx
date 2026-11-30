@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Minus, Plus, Trash2 } from "lucide-react";
 import formatPrice from "../../utils/formatPrice.js";
 import getProductImage from "../../utils/getProductImage.js";
+import getMaxCantidad from "../../utils/getMaxCantidad.js";
 import { useCart } from "../../context/useCart.js";
 import { useAuth } from "../../context/useAuth.js";
 import { crearPedido } from "../../service/pedidoService.js";
@@ -138,7 +139,8 @@ function CarritoView() {
                       <button
                         type="button"
                         onClick={() => changeQuantity(itemId, 1)}
-                        className="inline-flex h-11 w-11 items-center justify-center border border-siena/35 text-siena focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-siena"
+                        disabled={item.cantidad >= getMaxCantidad(item)}
+                        className="inline-flex h-11 w-11 items-center justify-center border border-siena/35 text-siena disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-siena"
                         aria-label={`Agregar una unidad de ${item.nombre || item.name}`}
                       >
                         <Plus aria-hidden="true" className="h-4 w-4" />
