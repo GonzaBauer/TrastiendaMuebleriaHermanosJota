@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useState } from 'react'
-import { LogIn, Menu, ShoppingBag, X } from 'lucide-react'
+import { startTransition, useEffect, useRef, useState } from 'react'
+import { ChevronDown, CircleUser, LogIn, LogOut, Menu, Package, ShoppingBag, User, X } from 'lucide-react'
 import { useAuth } from "./context/useAuth.js";
 import { useCart } from "./context/useCart.js";
 
@@ -10,10 +10,96 @@ const navigationLinks = [
   { label: 'Contacto', href: '/contacto' },
 ]
 
+const accountItemClassName =
+  "flex min-h-[44px] w-full items-center gap-3 px-4 py-2 text-left font-brand-sans text-xs font-medium uppercase tracking-wider text-text no-underline hover:bg-siena/10 hover:text-siena focus-visible:bg-siena/10 focus-visible:outline-none";
+
+function AccountMenu({ className = "" }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+  const buttonRef = useRef(null);
+  const navigate = useNavigate();
+  const { isCliente, logout } = useAuth();
+  const { clearCart } = useCart();
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    function handlePointerDown(event) {
+      if (!containerRef.current?.contains(event.target)) setOpen(false);
+    }
+    function handleKeyDown(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className={`relative ${className}`}>
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls="account-menu"
+        onClick={() => setOpen((value) => !value)}
+        className="inline-flex min-h-[44px] items-center gap-1.5 px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena"
+      >
+        <CircleUser aria-hidden="true" className="h-5 w-5" />
+        <span className="sr-only sm:not-sr-only">Mi cuenta</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          id="account-menu"
+          className="absolute right-0 top-full z-50 mt-2 w-56 border border-siena/20 bg-alabastro py-1 shadow-[0_8px_20px_rgba(0,0,0,0.12)]"
+        >
+          <Link to="/perfil" onClick={() => setOpen(false)} className={accountItemClassName}>
+            <User aria-hidden="true" className="h-4 w-4" /> Mi perfil
+          </Link>
+          {isCliente && (
+            <Link to="/mis-pedidos" onClick={() => setOpen(false)} className={accountItemClassName}>
+              <Package aria-hidden="true" className="h-4 w-4" /> Mis pedidos
+            </Link>
+          )}
+          <div className="my-1 border-t border-siena/15" />
+          <button
+            type="button"
+            className={accountItemClassName}
+            onClick={() => {
+              setOpen(false);
+              navigate("/");
+              // React Router navega dentro de una transición: si el logout no va en la misma,
+              // la ruta protegida actual redirige al login antes de llegar al inicio.
+              // El carrito se vacía para que no lo vea quien inicie sesión después en esta pestaña.
+              startTransition(() => {
+                logout();
+                clearCart();
+              });
+            }}
+          >
+            <LogOut aria-hidden="true" className="h-4 w-4" /> Cerrar sesión
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function Navbar({ cartCount: propCartCount = 0 }) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const navigate = useNavigate();
-  const { isAdmin, isCliente, isAuthenticated, loading, logout } = useAuth();
+  const { isAdmin, isCliente, isAuthenticated, loading } = useAuth();
   const { cartCount: contextCartCount } = useCart();
   const cartCount = contextCartCount ?? propCartCount;
 
@@ -32,16 +118,7 @@ function Navbar({ cartCount: propCartCount = 0 }) {
         >
           <img className="h-full w-full object-contain" src="/images/logo.svg" alt="Hermanos Jota" />
         </Link>
-        <button
-          className="ml-auto inline-flex min-h-[44px] items-center gap-1 px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena md:ml-0 md:px-0"
-          type="button"
-          onClick={() => {
-            logout();
-            navigate("/");
-          }}
-        >
-          Cerrar sesión
-        </button>
+        <AccountMenu className="ml-auto" />
       </header>
     );
   }
@@ -101,23 +178,8 @@ function Navbar({ cartCount: propCartCount = 0 }) {
         </Link>
       )}
 
-      {isCliente && isAuthenticated && (
-        <span aria-hidden="true" className="mx-2 text-siena">
-          |
-        </span>
-      )}
-
       {isAuthenticated ? (
-        <button
-          className="ml-auto inline-flex min-h-[44px] items-center gap-1 px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena md:ml-0 md:px-0"
-          type="button"
-          onClick={() => {
-            logout();
-            navigate("/");
-          }}
-        >
-          Cerrar sesión
-        </button>
+        <AccountMenu className={isCliente ? "mr-2 md:mr-0 md:ml-4" : "ml-auto"} />
       ) : (
         <Link
           className="ml-auto inline-flex min-h-[44px] items-center gap-2 px-2 font-brand-sans text-xs font-medium uppercase tracking-wider text-text no-underline hover:text-siena focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-siena md:ml-6"
